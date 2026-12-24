@@ -1,4 +1,4 @@
-# Sistem Laporan Projek: panduan pemasangan
+# Sistem Pelaporan Projek (SPP): panduan pemasangan
 
 Laporan harian, milestone dan bulanan untuk projek Yayasan Ikhlas, dengan slide PowerPoint automatik.
 

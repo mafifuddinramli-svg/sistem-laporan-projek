@@ -6,7 +6,7 @@ async function gambar(id){const x=await imej(id);return x}
 async function slaid(simpanFail=true){
   note('Menyediakan slide…');
   try{await muatFail();await skrip('vendor/pptxgen.bundle.js','PptxGenJS');
-  const b=bt(),bln=R.tarikh.slice(0,7),u=unjur(b.unjuran),kini=u.filter(x=>x.b<=bln).pop()||{cf:0,ck:0},p=new PptxGenJS(),F='Calibri';p.layout='LAYOUT_WIDE';p.title='Laporan kemajuan '+blp(bln);p.company='Yayasan Ikhlas';
+  const b=bt(),bln=R.tarikh.slice(0,7),u=unjur(b.unjuran),kini=u.filter(x=>x.b<=bln).pop()||{cf:0,ck:0},p=new PptxGenJS(),F='Calibri';p.layout='LAYOUT_WIDE';p.title='Laporan kemajuan '+blp(bln);p.company='Yayasan Ikhlas';p.subject='Sistem Pelaporan Projek (SPP) Yayasan Ikhlas';
   let no=0;const S=t=>{const s=p.addSlide();no++;s.addShape('rect',{x:0,y:0,w:13.33,h:.95,fill:{color:W.teal}});s.addText(t,{x:.5,y:.1,w:12.3,h:.75,fontFace:F,fontSize:28,bold:true,color:'FFFFFF',valign:'middle',margin:0});s.addText(R.projek,{x:.5,y:7.08,w:11.4,h:.3,fontFace:F,fontSize:11,color:W.dim,margin:0});s.addText(String(no),{x:12.1,y:7.08,w:.75,h:.3,align:'right',fontFace:F,fontSize:11,color:W.dim,margin:0});return s};
   const T=(v,o={})=>({text:String(v??''),options:{fontFace:F,color:W.ink,valign:'middle',...o}}),H=(v,o={})=>T(v,{bold:true,color:'FFFFFF',fill:{color:W.teal},align:'center',...o});
   const jad=(s,rows,colW,fs,y=1.2,o={})=>s.addTable(rows,{x:.5,y,w:colW.reduce((a,c)=>a+c,0),colW,fontSize:fs,border:{type:'solid',pt:.75,color:W.line},margin:.05,...o});

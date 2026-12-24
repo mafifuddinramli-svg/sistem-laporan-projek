@@ -95,3 +95,6 @@ dialog:has(.gp){max-width:760px}.gp{display:grid;grid-template-columns:repeat(au
 .semak{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:30px;align-items:start}.semak aside{position:sticky;top:64px;background:var(--soft);border-radius:12px;padding:4px 18px 18px;max-height:calc(100vh - 150px);overflow:auto}.semak aside section{border:0}.semak aside textarea{min-height:130px}.kp{display:grid;gap:10px;margin-top:4px}.gl{margin-top:20px}.gl h2{font-size:16px}.gl .li{grid-template-columns:minmax(0,1fr) auto}.gl .li small{grid-column:1/-1}
 @media(min-width:901px){.bar .kpb{display:none}}@media(max-width:900px){.semak{grid-template-columns:minmax(0,1fr)}.semak aside{position:static;max-height:none}.kp{display:none}}
 .li em b{color:var(--bad);font-weight:600}
+header h1 small{display:block;font-size:14px;font-weight:400;line-height:1.3}.pd1{display:none}@media(max-width:700px){.pj1{display:none}.pd1{display:inline}}
+.log h1{font-size:clamp(28px,3.7vw,46px);line-height:1.12}.log .art .yi{font-size:clamp(20px,2.2vw,26px);font-weight:600;margin-top:8px;color:#d5daf0}.log .art svg{max-height:62vh}
+@media(max-width:700px){.log .art svg{max-height:none}}

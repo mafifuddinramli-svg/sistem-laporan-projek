@@ -1,4 +1,4 @@
--- Sistem Laporan Projek (harian, milestone, bulanan), Yayasan Ikhlas
+-- Sistem Pelaporan Projek (SPP) (harian, milestone, bulanan), Yayasan Ikhlas
 -- Jalankan SEKALI dalam Supabase > SQL Editor pada projek yang baharu.
 -- Semua sekatan akses dikuatkuasakan di sini, bukan pada skrin app.
 
