@@ -49,7 +49,7 @@ const kata=(id,l,ac)=>`<label>${l}<span class="pw"><input type="password" id="${
 const KELUAR='<button data-a="akaun">Akaun</button><button data-a="logkeluar">Log keluar</button>';
 function login(){
   $('#nav').innerHTML='';const d=skrin==='daftar';
-  app.innerHTML=`<div class="log"><div class="art"><div><h1>Sistem Pelaporan Projek (SPP)</h1><p class="yi">Yayasan Ikhlas</p><p>Laporan harian, milestone dan bulanan daripada tapak hingga ke bilik mesyuarat.</p></div>
+  app.innerHTML=`<div class="log"><div class="art"><div><h1>Sistem Pelaporan Projek (SPP)</h1><p class="yi">Yayasan Ikhlas</p></div>
   <img class="foto" src="projek.jpg" width="1400" height="920" alt="Projek Yayasan Ikhlas: tangki air bersih, ladang solar, masjid di kaki gunung dan tapak binaan"></div>
   <div class="in"><div class="logo"><img src="logo.png" alt="Yayasan Ikhlas, Peduli dan Prihatin"></div><h2>${d?'Daftar akaun baharu':'Log masuk'}</h2><div class="tabs">${Object.keys(PR).map(k=>`<button type="button" data-pintu="${k}" aria-pressed="${k===pintu}">${k==='kontraktor'?'Kontraktor':'Penyelia'}</button>`).join('')}</div>
   ${sedia?'':'<p class="err">Laman ini belum disambungkan kepada pangkalan data. Isi konfigurasi.js mengikut PANDUAN.md.</p>'}
