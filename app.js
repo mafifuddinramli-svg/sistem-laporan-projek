@@ -161,7 +161,9 @@ function rangka(isi){
 function butangBar(){const ed=edit(),tj=tinjau(),ro=role(),hr=R.jenis==='harian'&&ed,x=R.jenis==='bulanan'?'<button data-a="slaid">Slide PPTX</button>':R.jenis==='butiran'||hr&&langkah<5?'':'<button data-a="pdf">PDF</button>';
   if(hr)return(langkah>1?'<button data-a="undur">Kembali</button>':'')+x+(langkah<5?'<button data-a="simpan">Simpan</button><button class="p" data-a="maju">Seterusnya</button>':'<button class="p" data-a="hantar">Hantar</button>');
   return x+(ed?'<button data-a="simpan">Simpan</button>'+(R.jenis==='butiran'?'':'<button class="p" data-a="hantar">Hantar</button>'):'')+(ro==='kontraktor'&&R.status==='hantar'?'<button data-a="tarik">Tarik balik</button>':'')+(tj?'<button class="bad kpb" data-a="pulang">Pulangkan</button><button class="p kpb" data-a="sahkan">Sahkan</button>':'')+(ro==='penyelia'&&R.status==='sah'?'<button data-a="buka">Buka semula</button>':'')}
-const render=()=>{document.body.classList.toggle('login',!AKU);!AKU?login():!AKU.aktif?tunggu():AKU.tukar_kata||V==='akaun'?akaun():V==='borang'&&R?borang():V==='akses'&&pem()?akses():halaman()};
+/* Jalur nama syarikat dan pengguna, kekal di atas semua halaman selepas log masuk */
+const siapa=()=>{const e=$('#siapa');e.hidden=!AKU;if(!AKU)return;const k=AKU.peranan==='kontraktor'||!AKU.peranan&&AKU.peranan_mohon==='kontraktor';e.innerHTML=`<div class="w"><b>${esc(k?AKU.syarikat||AKU.nama:AKU.nama)}</b><span>${k?'Kontraktor'+(AKU.syarikat?' | '+esc(AKU.nama):''):(pem()?'Pemilik sistem':'Penyelia Projek')+(AKU.syarikat?' | '+esc(AKU.syarikat):'')}</span></div>`};
+const render=()=>{siapa();document.body.classList.toggle('login',!AKU);!AKU?login():!AKU.aktif?tunggu():AKU.tukar_kata||V==='akaun'?akaun():V==='borang'&&R?borang():V==='akses'&&pem()?akses():halaman()};
 
 /* ---------- Simpan ---------- */
 const norm=r=>{if(r.jenis&&r.jenis!=='harian')return{...ASAS[r.jenis](),...JSON.parse(JSON.stringify(r))};const b=baru(),x=JSON.parse(JSON.stringify(r)),o={...b,...x};for(const k of['tenaga','loji','bahan'])if(!Array.isArray(o[k])||!o[k].length)o[k]=b[k];o.fail=o.fail||{};o.w=String(o.w||'').padEnd(24,'-').slice(0,24);return o};

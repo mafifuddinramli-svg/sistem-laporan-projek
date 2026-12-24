@@ -99,3 +99,5 @@ header h1 small{display:block;font-size:14px;font-weight:400;line-height:1.3}.pd
 .log h1{font-size:clamp(28px,3.7vw,46px);line-height:1.12}.log .art .yi{font-size:clamp(20px,2.2vw,26px);font-weight:600;margin-top:8px;color:#d5daf0}
 .log .art div{position:relative;z-index:1}.log .art .foto{display:block;width:100%;flex:1 1 0;min-height:340px;max-height:640px;height:auto;margin-top:-36px;object-fit:cover;object-position:50% 100%;-webkit-mask-image:linear-gradient(transparent,#000 24%);mask-image:linear-gradient(transparent,#000 24%)}
 @media(max-width:700px){.log .art .foto{flex:none;min-height:0;margin-top:-10px}}
+#siapa{background:var(--soft);border-bottom:1px solid var(--lav);padding-block:10px}#siapa .w{display:flex;flex-wrap:wrap;gap:2px 14px;align-items:baseline}#siapa b{font-size:20px;font-weight:600;overflow-wrap:anywhere}#siapa span{font-size:15px;overflow-wrap:anywhere}
+@media print{#siapa{display:none}}
