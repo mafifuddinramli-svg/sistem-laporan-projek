@@ -41,7 +41,7 @@ Muat naik semua fail ini ke hosting HTTPS, contohnya GitHub Pages: repositori > 
 3. Semak nama syarikat, pilih peranan dan projek, kemudian tekan **Luluskan**.
 4. **Butiran projek**: kontraktor mengisi maklumat kontrak, skop, organisasi, jadual kerja, milestone dan unjuran bulanan. Jadual boleh ditampal daripada Excel.
 5. Penyelia menyemak butiran, kemudian menekan **Kunci butiran**.
-6. Kontraktor menghantar laporan. Penyelia memulangkan atau mengesahkannya.
+6. Kontraktor mengisi laporan harian dalam lima langkah dan menghantarnya. Setiap kali **Seterusnya** ditekan, draf disimpan. Penyelia memulangkan atau mengesahkannya.
 
 ## Siapa boleh melihat apa
 
@@ -73,3 +73,7 @@ Muat naik semua fail ini ke hosting HTTPS, contohnya GitHub Pages: repositori > 
 ## Semakan sebelum digunakan
 
 Cipta dua akaun kontraktor dan dua projek ujian. Pastikan kontraktor A tidak nampak projek, laporan atau gambar kontraktor B.
+
+## Jenama
+
+`logo.png` dan `ikon.png` ialah logo Yayasan Ikhlas, digunakan pada laman, PDF dan slide. Warna ditetapkan di bahagian atas `gaya.css` dan `slaid.js`. Huruf Poppins disimpan dalam `vendor/`.

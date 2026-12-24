@@ -18,7 +18,7 @@ const hujan=r=>[...(r.w||'')].filter(c=>c=='H'||c=='G').length,nfail=r=>Object.v
 const K=window.KONFIGURASI||{},sedia=/^https?:\/\//.test(K.url||'')&&!/GANTI/.test(K.url+K.kunci);
 const sb=sedia?supabase.createClient(K.url,K.kunci):null;
 const PR={kontraktor:'Kontraktor',penyelia:'Penyelia Projek Yayasan Ikhlas'};
-let tab='harian',V='senarai',R=null,L=[],P=[],AKU=null,US=[],JJ=[],dirty=0,mth=today().slice(0,7),prj='',brush='C',loaded=false,busy=0,saving=false,buang=[],skrin='masuk',pintu='kontraktor',paparan='penyelia',ralat='',URLS={},muatKe=0;
+let tab='harian',V='senarai',R=null,L=[],P=[],AKU=null,US=[],JJ=[],dirty=0,mth=today().slice(0,7),prj='',brush='C',loaded=false,busy=0,saving=false,buang=[],skrin='masuk',pintu='kontraktor',paparan='penyelia',ralat='',langkah=1,sebabGagal='',URLS={},muatKe=0;
 
 /* ---------- Data ---------- */
 const RM={TIADA_AKSES:'Anda tiada akses untuk tindakan ini.',DIKUNCI:'Laporan ini sudah dihantar atau disahkan, jadi tidak boleh diubah.',BUTIRAN_KUNCI:'Butiran projek telah dikunci oleh Yayasan Ikhlas.',BERUBAH:'Laporan ini telah berubah sejak anda membukanya. Buka semula laporan untuk melihat versi terkini.',PERLU_ULASAN:'Tulis ulasan supaya kontraktor tahu apa yang perlu dibetulkan.',TERLALU_BESAR:'Teks laporan terlalu panjang.',KATA_PENDEK:'Kata laluan perlu sekurang-kurangnya 10 aksara.',laporan_berganda:'Sudah ada laporan jenis ini bagi projek dan tarikh atau bulan yang sama.',violates_foreign:'Projek ini sudah ada laporan, jadi tidak boleh dipadam.','violates foreign key':'Projek ini sudah ada laporan, jadi tidak boleh dipadam.'};
@@ -26,7 +26,7 @@ const terang=e=>{const m=String(e?.message||e||'');if(m.startsWith('SYARIKAT_LAI
 const ok=async q=>{const{data,error}=await q;if(error)throw error;return data},rpc=(f,a)=>ok(sb.rpc(f,a));
 const pem=()=>AKU?.peranan==='pemilik',role=()=>!AKU?.aktif?'':pem()?paparan:AKU.peranan;
 const edit=()=>R.jenis==='butiran'?role()==='penyelia'||role()==='kontraktor'&&!R.kunci:role()==='kontraktor'&&(R.status==='draf'||R.status==='pulang'),tinjau=()=>role()==='penyelia'&&R.status==='hantar';
-const ubahR=x=>({...x.data,jenis:x.jenis,id:x.id,versi:x.versi,status:x.status,projekId:x.projek_id,tarikh:x.tarikh,ulasan:x.status==='hantar'?'':x.ulasan,ulasanLama:x.ulasan,fail:{...(x.data.fail||{}),K:x.status==='hantar'?[]:x.fail_k||[]},semakNama:x.semak_nama,sah:x.status==='sah'?x.semak_nama:'',tsah:x.status==='sah'?x.semak_tarikh:''});
+const ubahR=x=>({...x.data,kemas:x.kemaskini,jenis:x.jenis,id:x.id,versi:x.versi,status:x.status,projekId:x.projek_id,tarikh:x.tarikh,ulasan:x.status==='hantar'?'':x.ulasan,ulasanLama:x.ulasan,fail:{...(x.data.fail||{}),K:x.status==='hantar'?[]:x.fail_k||[]},semakNama:x.semak_nama,sah:x.status==='sah'?x.semak_nama:'',tsah:x.status==='sah'?x.semak_tarikh:''});
 async function muat(){
   if(!role())return;const n=++muatKe,[y,m]=mth.split('-').map(Number),hujung=mth+'-'+p2(new Date(y,m,0).getDate());
   try{
@@ -49,9 +49,9 @@ const kata=(id,l,ac)=>`<label>${l}<span class="pw"><input type="password" id="${
 const KELUAR='<button data-a="akaun">Akaun</button><button data-a="logkeluar">Log keluar</button>';
 function login(){
   $('#nav').innerHTML='';const d=skrin==='daftar';
-  app.innerHTML=`<div class="log"><div class="art"><div><h1>Laporan projek</h1><p>Yayasan Ikhlas. Laporan harian, milestone dan bulanan daripada tapak hingga ke bilik mesyuarat.</p></div>
-  <svg viewBox="0 0 600 330" aria-hidden="true" preserveAspectRatio="xMidYMax slice"><circle cx="470" cy="90" r="46" fill="#ffd27a"/><path d="M0 250Q120 190 260 236T600 210V330H0z" fill="#13626e"/><g fill="none" stroke="#ff6b2c" stroke-width="7"><path d="M170 300V60M200 300V60M110 66H430M185 22L110 66M185 22L430 66M185 22V60"/><path stroke-width="4" d="M170 100l30 34-30 34 30 34-30 34 30 34M390 66v60"/></g><path d="M368 126h44v26h-44z" fill="#f4e9d8"/><g fill="#e9f1f0"><path d="M290 190h14v120h-14zM370 190h14v120h-14zM450 190h14v120h-14zM280 180h195v14H280zM280 240h195v12H280z"/></g><path d="M304 194h66v46h-66z" fill="#b9d3d3"/><path d="M0 300h600v30H0z" fill="#062b31"/><path d="M60 300l14-46h12l14 46z" fill="#ff6b2c"/><path d="M69 272h22l3 10H66z" fill="#fff"/></svg></div>
-  <div class="in"><h2>${d?'Daftar akaun baharu':'Log masuk'}</h2><div class="tabs">${Object.keys(PR).map(k=>`<button type="button" data-pintu="${k}" aria-pressed="${k===pintu}">${k==='kontraktor'?'Kontraktor':'Penyelia'}</button>`).join('')}</div>
+  app.innerHTML=`<div class="log"><div class="art"><div><h1>Laporan projek</h1><p>Laporan harian, milestone dan bulanan daripada tapak hingga ke bilik mesyuarat.</p></div>
+  <svg viewBox="0 0 600 330" aria-hidden="true" preserveAspectRatio="xMidYMax slice"><circle cx="470" cy="90" r="46" fill="#d5daf0"/><path d="M0 250Q120 190 260 236T600 210V330H0z" fill="#243371"/><g fill="none" stroke="#d52027" stroke-width="7"><path d="M170 300V60M200 300V60M110 66H430M185 22L110 66M185 22L430 66M185 22V60"/><path stroke-width="4" d="M170 100l30 34-30 34 30 34-30 34 30 34M390 66v60"/></g><path d="M368 126h44v26h-44z" fill="#fff"/><g fill="#fff"><path d="M290 190h14v120h-14zM370 190h14v120h-14zM450 190h14v120h-14zM280 180h195v14H280zM280 240h195v12H280z"/></g><path d="M304 194h66v46h-66z" fill="#aab4e0"/><path d="M0 300h600v30H0z" fill="#0a1138"/><path d="M60 300l14-46h12l14 46z" fill="#d52027"/><path d="M69 272h22l3 10H66z" fill="#fff"/></svg></div>
+  <div class="in"><div class="logo"><img src="logo.png" alt="Yayasan Ikhlas, Peduli dan Prihatin"></div><h2>${d?'Daftar akaun baharu':'Log masuk'}</h2><div class="tabs">${Object.keys(PR).map(k=>`<button type="button" data-pintu="${k}" aria-pressed="${k===pintu}">${k==='kontraktor'?'Kontraktor':'Penyelia'}</button>`).join('')}</div>
   ${sedia?'':'<p class="err">Laman ini belum disambungkan kepada pangkalan data. Isi konfigurasi.js mengikut PANDUAN.md.</p>'}
   <form id="${d?'fdaftar':'fmasuk'}">${d?'<label>Nama penuh<input id="dn" autocomplete="name" required maxlength="120"></label><label>'+(pintu==='kontraktor'?'Nama syarikat':'Jabatan')+'<input id="ds" autocomplete="organization" required maxlength="160"></label><label>Projek yang terlibat<input id="dj" maxlength="200"></label>':''}
   <label>E-mel<input type="email" id="em" autocomplete="username" required></label>${kata('kl',d?'Kata laluan (sekurang-kurangnya 10 aksara)':'Kata laluan',d?'new-password':'current-password')}
@@ -109,45 +109,73 @@ function dail(s){const o=130,r=92,pt=(a,q)=>[o+q*Math.sin(a*Math.PI/180),o-q*Mat
   return `<svg viewBox="-10 14 280 232">${g}</svg>`}
 const lab=h=>`${jam(h)} hingga ${jam((h+1)%24)}: ${CU[R.w[h]]||'belum diisi'}`;
 const med=(p,l,x='',c='')=>`<label class="${c}">${l}<input id="${p}" data-p="${p}" value="${esc(R[p])}" ${x}></label>`;
-function borang(){if(R.jenis==='harian')borangHarian();else{const f={butiran:isiButiran,milestone:isiMilestone,bulanan:isiBulanan}[R.jenis];app.innerHTML=dipulang()+`<h2 style="font-size:28px;margin-bottom:16px">${R.jenis==='butiran'?'Butiran projek: '+esc(R.projek):'Laporan '+JN[R.jenis].toLowerCase()+(R.jenis==='bulanan'?' '+blp(R.tarikh):'')}</h2><fieldset id="fs" ${edit()?'':'disabled'}>${f()}</fieldset>`+bawah();kira();if(R.jenis==='bulanan')harianBulan()}
-  $('#nav').innerHTML='<button data-a="back">Kembali</button>';stat();if(R.jenis!=='butiran'){muatFail();jejak()}
+function borang(){if(R.jenis==='harian')borangHarian();else{const f={butiran:isiButiran,milestone:isiMilestone,bulanan:isiBulanan}[R.jenis];app.innerHTML=rangka((edit()||R.jenis==='butiran'?`<h2 class="lt">${R.jenis==='butiran'?'Butiran projek: '+esc(R.projek):'Laporan '+JN[R.jenis].toLowerCase()+(R.jenis==='bulanan'?' '+blp(R.tarikh):'')}</h2>`:'')+`<fieldset id="fs" ${edit()?'':'disabled'}>${f()}</fieldset>`);kira();if(R.jenis==='bulanan')harianBulan()}
+  $('#nav').innerHTML='<button data-a="back">Tutup</button>';stat();if(R.jenis!=='butiran'){muatFail();jejak()}
 }
+/* Borang harian: lima langkah semasa mengisi, satu halaman semasa menyemak. Medan dan huruf bahagian A-K kekal sama. */
+const LK=['Cuaca dan tapak','Pekerja dan loji','Kerja dan gambar','Bahan dan pelawat','Semak dan hantar'];
+const teksSec=k=>{const[,f,l]=TX.find(t=>t[0]===k);return sec(k,`<textarea id="${f}" data-p="${f}" aria-label="${l}" style="margin-top:10px">${esc(R[f])}</textarea>`)};
 function borangHarian(){
-  const ed=edit(),pp=P,kos=(l,k)=>`<label>${l}<input id="${k}" value="${esc(R[k])}" readonly></label>`;
-  app.innerHTML=dipulang()+`<fieldset id="fs" ${ed?'':'disabled'}>
-  <div class="top"><label class="x2">Projek<select id="projekId" data-p="projekId"><option value="">Pilih projek</option>${pp.map(p=>`<option value="${esc(p.id)}" ${p.id===R.projekId?'selected':''}>${esc(p.nama)}</option>`).join('')}${R.projekId&&!pp.some(p=>p.id===R.projekId)?`<option value="${esc(R.projekId)}" selected>${esc(R.projek)}</option>`:''}</select></label>${kos('No. kontrak','kontrak')}${kos('Kontraktor','kontraktor')}<label class="x2">Tarikh <span id="hari">(${HARI[pd(R.tarikh).getDay()]})</span><input type="date" id="tarikh" data-p="tarikh" value="${esc(R.tarikh)}"></label><div class="x2 row" style="align-self:end"><button type="button" class="hid" data-a="salin">Salin pekerja & loji terdahulu</button></div></div>
-  <div class="sky"><h2>A. Cuaca</h2><p>Pilih cuaca, kemudian tekan petak jam. Tekan sekali lagi untuk memadam.</p>
-  <div class="brush">${Object.keys(CU).map(k=>`<button type="button" data-b="${k}" aria-pressed="${k===brush}"><svg viewBox="0 0 26 26" aria-hidden="true"><rect width="26" height="26" class="c${k}"/></svg>${CU[k]}</button>`).join('')}</div>
+  const ed=edit(),pp=P,kos=(l,k)=>`<label>${l}<input id="${k}" value="${esc(R[k])}" readonly></label>`,lk=(n,h)=>`<div class="lk" data-l="${n}" ${ed&&n!==langkah?'hidden':''}>${h}</div>`;
+  const atas=`<div class="top"><label class="x2">Projek<select id="projekId" data-p="projekId"><option value="">Pilih projek</option>${pp.map(p=>`<option value="${esc(p.id)}" ${p.id===R.projekId?'selected':''}>${esc(p.nama)}</option>`).join('')}${R.projekId&&!pp.some(p=>p.id===R.projekId)?`<option value="${esc(R.projekId)}" selected>${esc(R.projek)}</option>`:''}</select></label>${kos('No. kontrak','kontrak')}${kos('Kontraktor','kontraktor')}<label class="x2">Tarikh <span id="hari">(${HARI[pd(R.tarikh).getDay()]})</span><input type="date" id="tarikh" data-p="tarikh" value="${esc(R.tarikh)}"></label></div>`;
+  const cuacaB=`<div class="sky"><h2>A. Cuaca</h2>${ed?`<p>Pilih cuaca, kemudian tekan petak jam. Tekan sekali lagi untuk memadam.</p>
+  <div class="brush">${Object.keys(CU).map(k=>`<button type="button" data-b="${k}" aria-pressed="${k===brush}"><svg viewBox="0 0 26 26" aria-hidden="true"><rect width="26" height="26" class="c${k}"/></svg>${CU[k]}</button>`).join('')}</div>`:''}
   <div class="dials"><figure>${dail(6)}<figcaption>Siang, 6 pagi – 6 petang</figcaption></figure><figure>${dail(18)}<figcaption>Malam, 6 petang – 6 pagi</figcaption></figure></div>
-  <div class="row" style="margin-top:12px"><button type="button" class="hid" data-a="isi">Isi 8 pagi – 5 petang</button><button type="button" class="hid" data-a="padam">Padam semua</button><b id="jh">Hujan / gerimis: ${hujan(R)} jam</b></div>${att('A')}</div>
-  <div class="cols"><div>${sec('C',`<div id="tb-tenaga">${jadual('tenaga')}</div>`)}${sec('D',`<div id="tb-loji">${jadual('loji')}</div>`)}${sec('E',`<div id="tb-bahan">${jadual('bahan')}</div>`)}</div>
-  <div>${sec('B',`<div class="row" style="margin-top:10px">${['Kering','Basah'].map(k=>`<button type="button" data-k="${k}" aria-pressed="${R.keadaan===k}" class="${R.keadaan===k?'p':''}">${k}</button>`).join('')}</div>`)}${TX.slice(0,-1).map(([k,f,l])=>sec(k,`<textarea id="${f}" data-p="${f}" aria-label="${l}" style="margin-top:10px">${esc(R[f])}</textarea>`)).join('')}</div></div>
-  <section><h2>Disediakan oleh (kontraktor)</h2><div class="two">${med('sedia','Nama')}${med('tsedia','Tarikh','type="date"')}</div></section></fieldset>`+bawah();
+  <div class="row" style="margin-top:12px"><button type="button" class="hid" data-a="isi">Isi 8 pagi – 5 petang</button><button type="button" class="hid" data-a="padam">Padam semua</button><b id="jh">Hujan / gerimis: ${hujan(R)} jam</b></div>${att('A')}</div>`;
+  const isi=lk(1,atas+cuacaB+sec('B',`<div class="row" style="margin-top:10px">${['Kering','Basah'].map(k=>`<button type="button" data-k="${k}" aria-pressed="${R.keadaan===k}" class="${R.keadaan===k?'p':''}">${k}</button>`).join('')}</div>`))
+   +lk(2,`<button type="button" class="hid" data-a="salin" style="margin-bottom:16px">Salin pekerja & loji terdahulu</button><div class="cols"><div>${sec('C',`<div id="tb-tenaga">${jadual('tenaga')}</div>`)}</div><div>${sec('D',`<div id="tb-loji">${jadual('loji')}</div>`)}</div></div>`)
+   +lk(3,teksSec('F')+teksSec('G'))
+   +lk(4,`<div class="cols"><div>${sec('E',`<div id="tb-bahan">${jadual('bahan')}</div>`)}${teksSec('H')}</div><div>${teksSec('I')}${teksSec('J')}</div></div>`)
+   +lk(5,(ed?'<ul class="rs" id="rs"></ul>':'')+`<section><h2>Disediakan oleh (kontraktor)</h2><div class="two">${med('sedia','Nama')}${med('tsedia','Tarikh','type="date"')}</div></section>`);
+  const kepalaL=ed?`<div class="lkh" id="lkh"></div><h2 class="lt" id="lt" tabindex="-1"></h2>`:`<div class="ks"><div>Hujan / gerimis<b>${hujan(R)} jam</b></div><div>Pekerja<b>${jum(R)}</b></div><div>Tapak<b>${esc(R.keadaan)||'-'}</b></div><div>Lampiran<b>${nfail({fail:{...R.fail,K:[]}})}</b></div></div>`;
+  app.innerHTML=rangka(`${kepalaL}<fieldset id="fs" ${ed?'':'disabled'}>${isi}</fieldset>`);if(ed)tunjukLangkah();
 }
-function stat(){const s=$('#st');if(!s)return;s.textContent=R.jenis==='butiran'&&!busy&&!saving?(R.kunci?'Dikunci':'Belum dikunci')+(dirty?', belum disimpan':''):busy?'Memuat naik '+busy+' fail…':saving?'Menyimpan…':(ST[R.status]||'')+(dirty?', belum disimpan':R.versi?', tersimpan':'');document.querySelectorAll('.bar button').forEach(b=>b.disabled=!!busy||saving)}
+function tunjukLangkah(){
+  document.querySelectorAll('.lk').forEach(x=>x.hidden=+x.dataset.l!==langkah);
+  $('#lkh').innerHTML=LK.map((t,i)=>`<button type="button" data-langkah="${i+1}" class="${i<langkah?'a':''}" ${i+1===langkah?'aria-current="step"':''} aria-label="Langkah ${i+1}: ${t}">${t}</button>`).join('');
+  $('#lt').innerHTML=`<small>Langkah ${langkah} daripada 5</small>${LK[langkah-1]}`;
+  if(langkah===5){const n=k=>R[k].filter(r=>String(r.n).trim()).length,g=nfail({fail:{...R.fail,K:[]}}),t=k=>String(R[k]).trim(),ct=[R.w.includes('C')&&'Cerah',hujan(R)&&'hujan '+hujan(R)+' jam',R.w.includes('M')&&'mendung'].filter(Boolean).join(', ');
+    $('#rs').innerHTML=[[1,'Projek dan tarikh',R.projek?R.projek+', '+fmt(R.tarikh):'',1],[1,'Cuaca',ct,1],[1,'Keadaan tapak',R.keadaan,1],[2,'Pekerja',jum(R)?jum(R)+' orang':''],[2,'Loji dan peralatan',n('loji')?n('loji')+' jenis':''],[3,'Kerja dilaksanakan',t('kerja')?'Diisi':''],[3,'Kerja tergendala',t('gendala')?'Diisi':''],[4,'Bahan diterima',n('bahan')?n('bahan')+' jenis':''],[4,'Arahan, pelawat dan ujian',[t('arahan')&&'arahan',t('pelawat')&&'pelawat',t('ujian')&&'ujian'].filter(Boolean).join(', ')],[3,'Gambar dan dokumen',g?g+' fail':'']].map(([k,l,v,w])=>`<li><button type="button" data-langkah="${k}"><span>${l}</span><b class="${!v&&w?'x':''}">${esc(v)||(w?'Belum diisi':'Tiada')}</b></button></li>`).join('')}
+  $('#bb').innerHTML=butangBar();stat();
+}
+async function keLangkah(n,simpanDulu){
+  if(n===langkah||n<1||n>5||busy||saving)return;
+  if(n>1&&(!R.projekId||!R.tarikh)){note('Pilih projek dan tarikh dahulu.');$(R.projekId?'#tarikh':'#projekId')?.focus();return}
+  if(simpanDulu&&dirty){sebabGagal='';const o=await simpan();if(!o&&sebabGagal&&!/fetch|network/i.test(sebabGagal))return;if(!R||V!=='borang')return;if(o)note('')}
+  langkah=n;tunjukLangkah();scrollTo(0,0);$('#lt').focus({preventScroll:true});
+}
+function stat(){const s=$('#st');if(!s)return;s.textContent=R.jenis==='butiran'&&!busy&&!saving?(R.kunci?'Dikunci':'Belum dikunci')+(dirty?', belum disimpan':''):busy?'Memuat naik '+busy+' fail…':saving?'Menyimpan…':(ST[R.status]||'')+(dirty?', belum disimpan':R.versi?', tersimpan':'');document.querySelectorAll('.bar button,.kp button').forEach(b=>b.disabled=!!busy||saving)}
 async function jejak(){const id=R.id;if(!R.versi)return;try{const a=await ok(sb.from('jejak').select('masa,nama,tindakan,ulasan').eq('laporan_id',id).order('id'));if(R?.id===id&&$('#jjs')){$('#jjs').hidden=!a.length;$('#jjl').innerHTML=a.map(x=>`<li><b>${esc(x.tindakan)}</b> oleh ${esc(x.nama)}, ${esc(new Date(x.masa).toLocaleString('ms-MY',{timeZone:'Asia/Kuala_Lumpur',dateStyle:'medium',timeStyle:'short'}))}${x.ulasan?'<br>'+esc(x.ulasan):''}</li>`).join('')}}catch{}}
 const dipulang=()=>`${R.status==='pulang'?`<div class="due" style="padding-bottom:14px"><h2>Dipulangkan oleh ${esc(R.semakNama)}</h2><p class="pre">${esc(R.ulasan)}</p></div>`:''}`;
-function bawah(){const ed=edit(),tj=tinjau(),ro=role();return(R.jenis==='butiran'?'':`  <fieldset id="fk" ${tj?'':'disabled'}><section><h2><b>K</b>Ulasan penyelia projek Yayasan Ikhlas</h2>
-  ${tj?`${R.ulasanLama?`<p class="pre">Ulasan semakan terdahulu: ${esc(R.ulasanLama)}</p>`:''}<textarea id="ulasan" data-p="ulasan" aria-label="Ulasan penyelia" style="margin-top:10px">${esc(R.ulasan)}</textarea>`:`<p class="pre">${esc(R.ulasan)||(R.status==='sah'?'Tiada ulasan.':'Diisi oleh penyelia semasa semakan.')}</p>`}${tj||R.fail.K?.length?att('K'):''}
-  ${R.status==='sah'?`<p style="margin-top:10px"><b>Disahkan oleh ${esc(R.sah)}, ${fmt(R.tsah)}</b></p>`:''}</section></fieldset>
-  ${ed&&R.versi?'<button class="bad" data-a="padamlap">Padam laporan</button>':''}
-  <section id="jjs" hidden><h2>Sejarah laporan</h2><ul class="hist" id="jjl"></ul></section>
-`)+`  <div class="bar"><div class="w row"><span id="st"></span><div class="row">${R.jenis==='bulanan'?'<button data-a="slaid">Slide PPTX</button>':R.jenis==='butiran'?'':'<button data-a="pdf">PDF</button>'}${ed?'<button data-a="simpan">Simpan</button>'+(R.jenis==='butiran'?'':'<button class="p" data-a="hantar">Hantar</button>')+'':''}${ro==='kontraktor'&&R.status==='hantar'?'<button data-a="tarik">Tarik balik</button>':''}${tj?'<button class="bad" data-a="pulang">Pulangkan</button><button class="p" data-a="sahkan">Sahkan</button>':''}${ro==='penyelia'&&R.status==='sah'?'<button data-a="buka">Buka semula</button>':''}</div></div></div>`}
+const hariTunggu=r=>Math.max(0,Math.floor((Date.now()-new Date(r.kemas||Date.now()))/864e5));
+function ulas(){const tj=tinjau();return`<fieldset id="fk" ${tj?'':'disabled'}><section><h2>${R.jenis==='harian'?'<b>K</b>':''}Ulasan penyelia projek</h2>
+  ${tj?`${R.ulasanLama?`<p class="pre">Ulasan semakan terdahulu: ${esc(R.ulasanLama)}</p>`:''}<textarea id="ulasan" data-p="ulasan" aria-label="Ulasan penyelia" placeholder="Wajib diisi jika laporan dipulangkan" style="margin-top:10px">${esc(R.ulasan)}</textarea>`:`<p class="pre">${esc(R.ulasan)||(R.status==='sah'?'Tiada ulasan.':'Diisi oleh penyelia semasa semakan.')}</p>`}${tj||R.fail.K?.length?att('K'):''}
+  ${R.status==='sah'?`<p style="margin-top:10px"><b>Disahkan oleh ${esc(R.sah)}, ${fmt(R.tsah)}</b></p>`:''}</section></fieldset>`}
+function rangka(isi){
+  const ed=edit(),sj='<section id="jjs" hidden><h2>Sejarah laporan</h2><ul class="hist" id="jjl"></ul></section>',bar=`<div class="bar"><div class="w row"><span id="st"></span><div class="row" id="bb">${butangBar()}</div></div></div>`;
+  if(R.jenis==='butiran')return isi+bar;
+  if(ed)return dipulang()+isi+(R.fail.K?.length?ulas():'')+sj+(R.versi?'<button class="bad" data-a="padamlap">Padam laporan</button>':'')+bar;
+  const lain=tinjau()?L.filter(r=>r.status==='hantar'&&r.id!==R.id).sort((a,b)=>a.kemas<b.kemas?-1:1).slice(0,5):[];
+  return`<div class="kj"><h2>Laporan ${JN[R.jenis].toLowerCase()}, ${tajukL(R)}</h2><span class="st ${R.status}">${ST[R.status]}</span><p>${esc(R.projek)}. Disediakan oleh ${esc(R.sedia)||'-'}.</p></div><div class="semak"><div>${isi}${sj}</div><aside>${ulas()}${tinjau()?`<div class="kp"><button class="p" data-a="sahkan">Sahkan</button><button class="bad" data-a="pulang">Pulangkan</button><p class="nt">Selepas disahkan, laporan dikunci dan nama anda direkodkan.</p></div>`:''}${lain.length?`<div class="gl"><h2>Seterusnya dalam senarai</h2>${lain.map(r=>`<button class="li" data-open="${esc(r.id)}"><b>${JN[r.jenis]}, ${tajukL(r)}</b><em>${hariTunggu(r)?hariTunggu(r)+' hari':'Hari ini'}</em><small>${esc(r.projek)}</small></button>`).join('')}</div>`:''}</aside></div>`+bar;
+}
+function butangBar(){const ed=edit(),tj=tinjau(),ro=role(),hr=R.jenis==='harian'&&ed,x=R.jenis==='bulanan'?'<button data-a="slaid">Slide PPTX</button>':R.jenis==='butiran'||hr&&langkah<5?'':'<button data-a="pdf">PDF</button>';
+  if(hr)return(langkah>1?'<button data-a="undur">Kembali</button>':'')+x+(langkah<5?'<button data-a="simpan">Simpan</button><button class="p" data-a="maju">Seterusnya</button>':'<button class="p" data-a="hantar">Hantar</button>');
+  return x+(ed?'<button data-a="simpan">Simpan</button>'+(R.jenis==='butiran'?'':'<button class="p" data-a="hantar">Hantar</button>'):'')+(ro==='kontraktor'&&R.status==='hantar'?'<button data-a="tarik">Tarik balik</button>':'')+(tj?'<button class="bad kpb" data-a="pulang">Pulangkan</button><button class="p kpb" data-a="sahkan">Sahkan</button>':'')+(ro==='penyelia'&&R.status==='sah'?'<button data-a="buka">Buka semula</button>':'')}
 const render=()=>{document.body.classList.toggle('login',!AKU);!AKU?login():!AKU.aktif?tunggu():AKU.tukar_kata||V==='akaun'?akaun():V==='borang'&&R?borang():V==='akses'&&pem()?akses():halaman()};
 
 /* ---------- Simpan ---------- */
 const norm=r=>{if(r.jenis&&r.jenis!=='harian')return{...ASAS[r.jenis](),...JSON.parse(JSON.stringify(r))};const b=baru(),x=JSON.parse(JSON.stringify(r)),o={...b,...x};for(const k of['tenaga','loji','bahan'])if(!Array.isArray(o[k])||!o[k].length)o[k]=b[k];o.fail=o.fail||{};o.w=String(o.w||'').padEnd(24,'-').slice(0,24);return o};
-const isian=()=>{const x=JSON.parse(JSON.stringify(R));for(const k of['id','jenis','versi','status','projekId','tarikh','ulasan','ulasanLama','semakNama','sah','tsah'])delete x[k];delete x.fail.K;return x};
+const isian=()=>{const x=JSON.parse(JSON.stringify(R));for(const k of['id','jenis','versi','status','projekId','tarikh','ulasan','ulasanLama','semakNama','sah','tsah','kemas'])delete x[k];delete x.fail.K;return x};
 async function simpan(st){
   if(saving||busy)return false;
   if(R.jenis==='butiran')return simpanButiran();
   if(!R.projekId||!R.tarikh){note('Pilih projek dan tarikh dahulu.');$(R.projekId?'#tarikh':'#projekId')?.focus();return false}
-  if(st==='hantar'){const m=[];if(R.jenis==='harian'){if(!/[CHGM]/.test(R.w))m.push('cuaca');if(!R.keadaan)m.push('keadaan tapak')}if(R.jenis==='bulanan'){if(!ada(R.fz))m.push('kemajuan fizikal sebenar');if(!ada(R.kwI)&&!ada(R.kwC))m.push('kemajuan kewangan sebenar')}if(R.jenis==='milestone'){if(!ada(R.siapPc))m.push('peratus siap');if(R.keadaanMs==='siap'&&!R.siapSebenar)m.push('tarikh siap sebenar')}if(!R.sedia.trim())m.push('nama penyedia');if(m.length){note('Belum lengkap: '+m.join(', ')+'.');return false}if(!R.tsedia)R.tsedia=today()}
+  if(st==='hantar'){const m=[];if(R.jenis==='harian'){if(!/[CHGM]/.test(R.w))m.push('cuaca');if(!R.keadaan)m.push('keadaan tapak')}if(R.jenis==='bulanan'){if(!ada(R.fz))m.push('kemajuan fizikal sebenar');if(!ada(R.kwI)&&!ada(R.kwC))m.push('kemajuan kewangan sebenar')}if(R.jenis==='milestone'){if(!ada(R.siapPc))m.push('peratus siap');if(R.keadaanMs==='siap'&&!R.siapSebenar)m.push('tarikh siap sebenar')}if(!R.sedia.trim())m.push('nama penyedia');if(m.length){if(R.jenis==='harian'&&(m.includes('cuaca')||m.includes('keadaan tapak'))){langkah=1;tunjukLangkah();scrollTo(0,0)}note('Belum lengkap: '+m.join(', ')+'.');return false}if(!R.tsedia)R.tsedia=today()}
   saving=true;stat();const n=dirty;
   try{await beku();const x=await rpc('simpan_laporan',{p_id:R.id,p_jenis:R.jenis,p_projek:R.projekId,p_tarikh:R.tarikh,p_data:isian(),p_versi:R.versi,p_hantar:st==='hantar'});
     R.versi=x.versi;R.status=x.status;if(st==='hantar'){R.ulasanLama=x.ulasan;R.ulasan='';R.fail.K=[]}if(dirty===n)dirty=0;keep();await buangFail();
     note(st==='hantar'?'Laporan dihantar kepada penyelia untuk semakan.':'Laporan disimpan.');muat();return true
-  }catch(e){note(terang(e)+(/fetch|network/i.test(e?.message)?' Draf masih ada pada peranti ini.':''));return false}
+  }catch(e){sebabGagal=String(e?.message||'ralat');note(terang(e)+(/fetch|network/i.test(e?.message)?' Draf masih ada pada peranti ini.':''));return false}
   finally{saving=false;stat()}
 }
 async function simpanButiran(){saving=true;stat();try{const x=JSON.parse(JSON.stringify(R));for(const k of['id','jenis','versi','projekId','projek','kontrak','kontraktor','kunci','fail'])delete x[k];const p=await rpc('simpan_butiran',{p_projek:R.projekId,p_butiran:x,p_versi:R.versi});R.versi=p.versi;P=P.map(y=>y.id===p.id?p:y);dirty=0;keep();note('Butiran projek disimpan.');return true}catch(e){note(terang(e));return false}finally{saving=false;stat()}}
@@ -160,7 +188,7 @@ async function semak(st,nota){
   }catch(e){note(terang(e))}finally{saving=false;stat()}
 }
 async function keluar(){if(busy){note('Tunggu muat naik selesai.');return false}if(!dirty||!R)return true;if(role()!=='kontraktor'&&R.jenis!=='butiran'){if(await ask('Ulasan anda belum dihantar.',[['Buang ulasan','bad'],['Batal']])!==0)return false;dirty=0;await buangFail();return true}const a=await ask('Laporan ini ada perubahan yang belum disimpan.',[['Simpan','p'],['Buang perubahan','bad'],['Batal']]);if(a===0)return simpan();if(a===1){dirty=0;buang=[];keep();return true}return false}
-const buka=r=>{R=norm(r);V='borang';dirty=0;buang=[];note('');render();scrollTo(0,0)};
+const buka=r=>{R=norm(r);V='borang';langkah=1;dirty=0;buang=[];note('');render();scrollTo(0,0)};
 async function bukaId(id){try{const x=await ok(sb.from('laporan').select('*').eq('id',id).maybeSingle());if(!x)return note('Laporan ini tidak lagi wujud.');buka(ubahR(x))}catch(e){note(terang(e))}}
 const kecil=f=>new Promise(r=>{if(!/^image/.test(f.type))return r(f);const u=URL.createObjectURL(f),i=new Image();i.onerror=()=>r(f);i.onload=()=>{const s=Math.min(1,1800/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=Math.round(i.width*s);c.height=Math.round(i.height*s);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(i,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>r(b&&(b.size<f.size||s<1)?b:f),'image/jpeg',.82)};i.src=u});
 async function naik(k,files,kap=[]){
@@ -180,7 +208,7 @@ async function pdf(){if(R.jenis==='milestone')return pdfMs();
   try{await muatFail();await skrip('vendor/jspdf.umd.min.js','jspdf');
   const d=new jspdf.jsPDF({unit:'mm',format:'a4'}),T=s=>String(s??'').replace(/[\u2018\u2019]/g,"'").replace(/[\u201c\u201d]/g,'"').replace(/[\u2013\u2014]/g,'-').replace(/[^\n\x20-\xff]/g,'?');
   const f=(b,s=8.5)=>{d.setFont('helvetica',b?'bold':'normal');d.setFontSize(s)},page=n=>{while(d.getNumberOfPages()<n)d.addPage();d.setPage(n)};
-  d.setLineWidth(.2);f(1,12);d.text('LAPORAN HARIAN TAPAK BINA',12,14);d.setLineWidth(.6);d.line(12,16,198,16);d.setLineWidth(.2);
+  d.setLineWidth(.2);f(1,12);d.text('LAPORAN HARIAN TAPAK BINA',12,14);{const g=await logoData();if(g)d.addImage(g.d,'PNG',190,2.5,8,8*g.h/g.w,'logo','FAST')}d.setLineWidth(.6);d.line(12,16,198,16);d.setLineWidth(.2);
   let y=21;f(0);for(const[a,b]of[['Projek',R.projek],['No. kontrak',R.kontrak],['Kontraktor',R.kontraktor]]){const q=d.splitTextToSize(T(b),155);d.text(a,12,y);d.text(': ',34,y);d.text(q,36,y);y+=Math.max(1,q.length)*4}
   y+=2;const wd=pd(R.tarikh).getDay();[1,2,3,4,5,6,0].forEach((h,i)=>{const x=12+i*19;d.rect(x,y-3.4,4,4);if(h===wd)d.text('/',x+1.5,y-.3);d.text(HARI[h],x+5,y)});d.text('Tarikh: '+pd(R.tarikh).toLocaleDateString('en-GB'),198,y,{align:'right'});
   y+=8;const G={C:255,H:165,G:215,M:110};f(1);d.text('A.  CUACA',12,y);f(0);Object.keys(CU).forEach((k,i)=>{const x=48+i*37;d.setFillColor(G[k]);d.rect(x,y-3.6,6,4.6,'FD');d.text(k,x+2,y-.2);d.text(CU[k],x+8,y)});
@@ -217,6 +245,7 @@ const act={slaid(){slaid()},
   new(){mula()},csv,pdf,async back(){if(await keluar()){if(R?.jenis==='harian'&&R.tarikh)mth=R.tarikh.slice(0,7);V='senarai';R=null;note('');render();scrollTo(0,0);muat()}},
   isi(){R.w=[...R.w].map((c,h)=>h>=8&&h<17?brush:c).join('');touch();ulang()},padam(){R.w='-'.repeat(24);touch();ulang()},
   async salin(){try{let q=sb.from('laporan').select('*').eq('jenis','harian').neq('id',R.id).lte('tarikh',R.tarikh||today()).order('tarikh',{ascending:false}).limit(1);if(R.projekId)q=q.eq('projek_id',R.projekId);const r=(await ok(q))[0];if(!r)return note('Tiada laporan terdahulu untuk disalin.');const x=norm(ubahR(r));if(!R.projekId)isiP(R,x.projekId);R.tenaga=x.tenaga;R.loji=x.loji;touch();ulang();note('Disalin daripada laporan '+fmt(r.tarikh)+'. Semak bilangan hari ini.')}catch(e){note(terang(e))}},
+  maju(){keLangkah(langkah+1,true)},undur(){keLangkah(langkah-1)},
   simpan(){simpan().then(o=>o&&ulang())},hantar(){simpan('hantar').then(o=>o&&ulang())},sahkan(){semak('sah')},pulang(){semak('pulang')},
   async tarik(){try{const x=await rpc('tarik_laporan',{p_id:R.id});buka(ubahR(x));note('Laporan ditarik balik dan boleh diubah.')}catch(e){note(terang(e))}},
   async buka(){const d=ask('Buka semula laporan yang telah disahkan? Kontraktor boleh mengubahnya dan perlu menghantar semula.',[['Buka semula','p'],['Batal']]);$('#dlgt').insertAdjacentHTML('beforeend','<textarea id="sebab" aria-label="Sebab" placeholder="Sebab dibuka semula" style="margin-top:12px"></textarea>');const o=await d,n=$('#sebab').value.trim();if(o!==0)return;if(!n)return note('Sebab perlu diisi untuk membuka semula laporan.');semak('pulang',n)},
@@ -248,7 +277,8 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button,pat
   if(s.pintu){pintu=s.pintu;ralat='';const v={};app.querySelectorAll('input').forEach(i=>v[i.id]=i.value);login();for(const k in v)if($('#'+k))$('#'+k).value=v[k];return}if(s.lihat){const i=$('#'+s.lihat),o=i.type==='password';i.type=o?'text':'password';b.textContent=o?'Sembunyi':'Lihat';return}if(s.a)return act[s.a]?.();
   if(s.day){const x=mine().filter(r=>r.tarikh===s.day);if(x.length===1)return bukaId(x[0].id);if(!x.length)return role()==='kontraktor'?mula(s.day):note('Tiada laporan bagi '+fmt(s.day)+'.');const i=await ask('Laporan '+fmt(s.day),[...x.map(r=>[r.projek]),['Batal']]);if(x[i])bukaId(x[i].id);return}
   if(s.tab){tab=s.tab;note('');if(tab!=='harian'&&!prj&&P.length)prj=P[0].id;render();muat();return}if(s.ms)return mulaMs(s.ms);if(s.bln)return mulaBulan(s.bln);
-  if(s.open){return bukaId(s.open)}
+  if(s.langkah)return keLangkah(+s.langkah);
+  if(s.open){if(V==='borang'&&!await keluar())return;return bukaId(s.open)}
   try{
     const u=US.find(u=>u.id===(s.lulus||s.tolak||s.tamat||s.sementara)),nil=u&&{p_user:u.id,p_nama:$('#n-'+u.id)?.value.trim()||u.nama,p_syarikat:$('#s-'+u.id)?.value.trim()||u.syarikat,p_peranan:$('#r-'+u.id)?.value,p_projek:[...document.querySelectorAll('[data-pj]')].filter(c=>c.dataset.pj===u.id&&c.checked).map(c=>c.value)};
     if(s.lulus){if(!nil.p_projek.length)return note('Pilih sekurang-kurangnya satu projek untuk '+u.nama+'.');await rpc('tetap_pengguna',{...nil,p_aktif:true});await segar();return note('Akses '+nil.p_nama+' disimpan.')}
